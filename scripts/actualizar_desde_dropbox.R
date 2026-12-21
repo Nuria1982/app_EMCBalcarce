@@ -41,6 +41,20 @@ leer_serie <- function(ruta) {
 nuevo <- leer_serie(descargado)
 actual <- leer_serie(archivo)
 
+cat("\n===== COMPARACION DE ARCHIVOS =====\n")
+
+cat("DROPBOX\n")
+cat("Registros:", nrow(nuevo), "\n")
+cat("Primera fecha:", format(min(nuevo$Fecha)), "\n")
+cat("Ultima fecha:", format(max(nuevo$Fecha)), "\n")
+
+cat("\nGITHUB\n")
+cat("Registros:", nrow(actual), "\n")
+cat("Primera fecha:", format(min(actual$Fecha)), "\n")
+cat("Ultima fecha:", format(max(actual$Fecha)), "\n")
+
+cat("\n===================================\n")
+
 # Controles antes de reemplazar el Excel del repo
 problemas <- c(
   if (!identical(names(nuevo), names(actual)))
