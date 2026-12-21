@@ -244,61 +244,61 @@ col_meteo <- "#D55E00"
 ###############################################################################
 # Actualizar df ----
 
-# balcarce_EMC <- read_excel(
-#   "balcarce_EMC.xlsx",
-#   col_types = c(
-#     "date",
-#     "text",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "text",
-#     "numeric",
-#     "text",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric",
-#     "numeric"
-#   )
-# )
+balcarce_EMC <- read_excel(
+  "balcarce_EMC.xlsx",
+  col_types = c(
+    "date",
+    "text",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "text",
+    "numeric",
+    "text",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric"
+  )
+)
 
 #dalbulus <- read_excel("dalbulus.xlsx")
 
-#datos_EMC <- balcarce_EMC
+datos_EMC <- balcarce_EMC
 
 # Actualizar df ----
 
-source(file.path("scripts", "siga_api.R"))
-source(file.path("scripts", "actualizar_emc_siga.R"))
-
-balcarce_EMC <- actualizar_emc_siga(
-  archivo_historico = "balcarce_EMC.xlsx",
-  estacion = "NH0400"
-)
+# source(file.path("scripts", "siga_api.R"))
+# source(file.path("scripts", "actualizar_emc_siga.R"))
+# 
+# balcarce_EMC <- actualizar_emc_siga(
+#   archivo_historico = "balcarce_EMC.xlsx",
+#   estacion = "NH0400"
+# )
 
 datos_EMC <- balcarce_EMC %>%
   dplyr::mutate(Fecha = as.Date(Fecha)) %>%
@@ -11427,10 +11427,9 @@ shinyApp(ui = ui, server = server)
 # renv::snapshot() #para capturar todas las dependencias
 # renv::status() #para ver si hay paquetes no instalados
 
-# rsconnect::forgetDeployment(appPath = "I:/TRABAJO/CERBAS/GrupoAgrometeorologia/App_Meteo")
 
-# rsconnect::deployApp(appDir = "I:/TRABAJO/CERBAS/GrupoAgrometeorologia/App_Meteo", appPrimaryDoc = "app.R",
-#                      appName = "Agromet", account = 'intabalcarce', server = 'shinyapps.io')
+
+
 
 # Conectar a la base de datos
 # con <- dbConnect(SQLite(), "datos_diarios.sqlite")
@@ -11450,3 +11449,4 @@ shinyApp(ui = ui, server = server)
 #
 # # Desconectar
 # dbDisconnect(con)
+
