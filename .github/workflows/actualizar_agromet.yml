@@ -86,12 +86,12 @@ jobs:
             any::fansi
             any::PKI
             any::packrat
-            github::AgRoMeteorologiaINTA/siga
+            
 
-      - name: Completar Excel con las libretas de Dropbox
+       - name: Actualizar Excel desde Dropbox
         env:
           DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
-        run: Rscript scripts/actualizar_desde_libretas.R
+        run: Rscript scripts/actualizar_desde_dropbox.R
 
       - name: Detectar cambios
         id: cambios
@@ -111,7 +111,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add balcarce_EMC.xlsx
-          git commit -m "Datos EMC Balcarce desde libretas ($(date +%F))"
+          git commit -m "Datos EMC Balcarce desde Dropbox ($(date +%F))"
           git push
 
       # Se publica si cambiaron los datos o si se corrió a mano
