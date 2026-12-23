@@ -30,7 +30,13 @@ respuesta <- POST(
   encode = "form"
 )
 
-stop_for_status(respuesta)
+if (http_error(respuesta)) {
+  cat("ERROR EN AUTENTICACION DROPBOX\n")
+  cat("HTTP:", status_code(respuesta), "\n")
+  stop("No se pudo renovar el token de Dropbox.")
+}
+
+cat("Autenticacion Dropbox correcta\n")
 
 token <- content(respuesta, as = "parsed")$access_token
 
@@ -44,7 +50,14 @@ meta <- POST(
   encode = "json"
 )
 
-stop_for_status(meta)
+if (http_error(meta)) {
+  cat("ERROR AL CONSULTAR METADATOS\n")
+  cat(content(meta, as = "text", encoding = "UTF-8"))
+  stop("Error consultando el archivo.")
+}
+
+cat("Metadatos Dropbox correctos\n")
+
 revision <- content(meta, as = "parsed")$rev
 
 # Descargar temporalmente el Excel remoto
@@ -62,7 +75,14 @@ descarga <- POST(
   write_disk(temporal, overwrite = TRUE)
 )
 
-stop_for_status(descarga)
+if (http_error(descarga)) {
+  cat("ERROR AL DESCARGAR EXCEL ANTERIOR\n")
+  cat("HTTP:", status_code(descarga), "\n")
+  cat(readLines(temporal, warn = FALSE), sep = "\n")
+  stop("Error descargando Excel de Dropbox.")
+}
+
+cat("Excel anterior descargado correctamente\n")
 
 # Leer y validar ambos Excel
 leer_serie <- function(ruta) {
@@ -130,27 +150,8 @@ argumentos <- toJSON(
   auto_unbox = TRUE
 )
 
-subida <- POST(
-  "https://content.dropboxapi.com/2/files/upload",
-  add_headers(
-    Authorization = paste("Bearer", token),
-    `Dropbox-API-Arg` = argumentos,
-    `Content-Type` = "application/octet-stream"
-  ),
-  body = upload_file(
-    archivo,
-    type = "application/octet-stream"
-  ),
-  timeout(600)
-)
+stop_for_status(subida)
 
-if (http_error(respuesta)) {
-  cat("ERROR EN AUTENTICACION DROPBOX\n")
-  cat("HTTP:", status_code(respuesta), "\n")
-  stop("No se pudo renovar el token de Dropbox.")
-}
-
-cat("Autenticacion Dropbox correcta\n")
 
 cat("Excel actualizado correctamente en Dropbox.\n")
 
