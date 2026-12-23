@@ -6,9 +6,13 @@ library(readxl)
 archivo <- "balcarce_EMC.xlsx"
 ruta_dropbox <- "/balcarce_EMC.xlsx"
 
-app_key <- Sys.getenv("DROPBOX_APP_KEY")
-app_secret <- Sys.getenv("DROPBOX_APP_SECRET")
-refresh_token <- Sys.getenv("DROPBOX_REFRESH_TOKEN")
+app_key <- trimws(Sys.getenv("DROPBOX_APP_KEY"))
+app_secret <- trimws(Sys.getenv("DROPBOX_APP_SECRET"))
+refresh_token <- trimws(Sys.getenv("DROPBOX_REFRESH_TOKEN"))
+
+cat("App key:", nchar(app_key), "\n")
+cat("App secret:", nchar(app_secret), "\n")
+cat("Refresh Token:", nchar(refresh_token), "\n")
 
 if (any(!nzchar(c(app_key, app_secret, refresh_token)))) {
   stop("Faltan credenciales de Dropbox.")
