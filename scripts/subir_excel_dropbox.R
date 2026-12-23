@@ -144,7 +144,13 @@ subida <- POST(
   timeout(600)
 )
 
-stop_for_status(subida)
+if (http_error(respuesta)) {
+  cat("ERROR EN AUTENTICACION DROPBOX\n")
+  cat("HTTP:", status_code(respuesta), "\n")
+  stop("No se pudo renovar el token de Dropbox.")
+}
+
+cat("Autenticacion Dropbox correcta\n")
 
 cat("Excel actualizado correctamente en Dropbox.\n")
 
