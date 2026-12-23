@@ -3,7 +3,7 @@ name: Actualizar datos y publicar Agromet
 
 on:
   schedule:
-    - cron: "17 11 * * *"
+    - cron: "0 16 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -75,10 +75,10 @@ jobs:
             any::PKI
             any::packrat
 
-      - name: Actualizar Excel desde Dropbox
+      - name: Completar Excel con las libretas de Dropbox
         env:
           DROPBOX_URL: ${{ secrets.DROPBOX_URL }}
-        run: Rscript scripts/actualizar_desde_dropbox.R
+        run: Rscript scripts/actualizar_desde_libretas.R
 
       - name: Detectar cambios
         id: cambios
@@ -100,6 +100,13 @@ jobs:
           git add balcarce_EMC.xlsx
           git commit -m "Datos EMC Balcarce desde Dropbox ($(date +%F))"
           git push
+          
+      - name: Guardar Excel actualizado en Dropbox
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+        run: Rscript scripts/subir_excel_dropbox.R
 
       - name: Preparar configuracion privada de Meteored
         if: steps.cambios.outputs.actualizado == 'true' || github.event_name == 'workflow_dispatch'

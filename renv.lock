@@ -1555,6 +1555,24 @@
       ],
       "Hash": "30f0ebc41feba25691073626ff5e2cf4"
     },
+    "siga": {
+      "Package": "siga",
+      "Version": "0.0.1.9000",
+      "Source": "GitHub",
+      "RemoteType": "github",
+      "RemoteHost": "api.github.com",
+      "RemoteRepo": "siga",
+      "RemoteUsername": "AgRoMeteorologiaINTA",
+      "RemoteRef": "HEAD",
+      "RemoteSha": "52032ae82740cb4e42dcb4b94ef9e87ae418aab2",
+      "Requirements": [
+        "R",
+        "data.table",
+        "jsonlite",
+        "readxl"
+      ],
+      "Hash": "a5075024c9dc07c5c9e042eb709af23d"
+    },
     "snowflakeauth": {
       "Package": "snowflakeauth",
       "Version": "0.2.2",

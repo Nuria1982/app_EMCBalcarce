@@ -1,0 +1,151 @@
+library(httr)
+library(jsonlite)
+library(readxl)
+
+# Configuracion
+archivo <- "balcarce_EMC.xlsx"
+ruta_dropbox <- "/balcarce_EMC.xlsx"
+
+app_key <- Sys.getenv("DROPBOX_APP_KEY")
+app_secret <- Sys.getenv("DROPBOX_APP_SECRET")
+refresh_token <- Sys.getenv("DROPBOX_REFRESH_TOKEN")
+
+if (any(!nzchar(c(app_key, app_secret, refresh_token)))) {
+  stop("Faltan credenciales de Dropbox.")
+}
+
+if (!file.exists(archivo)) {
+  stop("No se encuentra balcarce_EMC.xlsx.")
+}
+
+# Obtener token de acceso
+respuesta <- POST(
+  "https://api.dropboxapi.com/oauth2/token",
+  body = list(
+    grant_type = "refresh_token",
+    refresh_token = refresh_token,
+    client_id = app_key,
+    client_secret = app_secret
+  ),
+  encode = "form"
+)
+
+stop_for_status(respuesta)
+
+token <- content(respuesta, as = "parsed")$access_token
+
+# Obtener revision actual del archivo remoto
+meta <- POST(
+  "https://api.dropboxapi.com/2/files/get_metadata",
+  add_headers(
+    Authorization = paste("Bearer", token)
+  ),
+  body = list(path = ruta_dropbox),
+  encode = "json"
+)
+
+stop_for_status(meta)
+revision <- content(meta, as = "parsed")$rev
+
+# Descargar temporalmente el Excel remoto
+temporal <- tempfile(fileext = ".xlsx")
+
+descarga <- POST(
+  "https://content.dropboxapi.com/2/files/download",
+  add_headers(
+    Authorization = paste("Bearer", token),
+    `Dropbox-API-Arg` = toJSON(
+      list(path = paste0("rev:", revision)),
+      auto_unbox = TRUE
+    )
+  ),
+  write_disk(temporal, overwrite = TRUE)
+)
+
+stop_for_status(descarga)
+
+# Leer y validar ambos Excel
+leer_serie <- function(ruta) {
+  x <- read_excel(ruta, sheet = 1)
+  x$Fecha <- as.Date(x$Fecha)
+  x[!is.na(x$Fecha), , drop = FALSE]
+}
+
+nuevo <- leer_serie(archivo)
+anterior <- leer_serie(temporal)
+
+if (!nrow(nuevo) || !nrow(anterior)) {
+  stop("Uno de los Excel no contiene datos validos.")
+}
+
+if (!identical(names(nuevo), names(anterior))) {
+  stop("Las columnas no coinciden.")
+}
+
+if (anyDuplicated(nuevo$Fecha)) {
+  stop("El Excel contiene fechas duplicadas.")
+}
+
+if (!all(anterior$Fecha %in% nuevo$Fecha)) {
+  stop("Se perderian fechas historicas.")
+}
+
+if (max(nuevo$Fecha) < max(anterior$Fecha)) {
+  stop("El Excel nuevo termina antes que el de Dropbox.")
+}
+
+if (max(nuevo$Fecha) > Sys.Date()) {
+  stop("El Excel contiene fechas futuras.")
+}
+
+cat("Registros Dropbox:", nrow(anterior), "\n")
+cat("Registros actualizados:", nrow(nuevo), "\n")
+cat("Ultima fecha:", format(max(nuevo$Fecha)), "\n")
+
+# Evitar subidas innecesarias
+if (
+  identical(
+    tools::md5sum(archivo)[[1]],
+    tools::md5sum(temporal)[[1]]
+  )
+) {
+  cat("Dropbox ya esta actualizado.\n")
+  unlink(temporal)
+  quit(save = "no", status = 0)
+}
+
+# Subir el Excel conservando su ubicacion.
+# La revision evita sobrescribir cambios simultaneos.
+argumentos <- toJSON(
+  list(
+    path = ruta_dropbox,
+    mode = list(
+      ".tag" = "update",
+      update = revision
+    ),
+    autorename = FALSE,
+    mute = TRUE,
+    strict_conflict = TRUE
+  ),
+  auto_unbox = TRUE
+)
+
+subida <- POST(
+  "https://content.dropboxapi.com/2/files/upload",
+  add_headers(
+    Authorization = paste("Bearer", token),
+    `Dropbox-API-Arg` = argumentos,
+    `Content-Type` = "application/octet-stream"
+  ),
+  body = upload_file(
+    archivo,
+    type = "application/octet-stream"
+  ),
+  timeout(600)
+)
+
+stop_for_status(subida)
+
+cat("Excel actualizado correctamente en Dropbox.\n")
+
+unlink(temporal)
