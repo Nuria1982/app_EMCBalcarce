@@ -146,9 +146,9 @@ if (
   quit(save = "no", status = 0)
 }
 
-# Subir el Excel conservando su ubicacion.
-# La revision evita sobrescribir cambios simultaneos.
-argumentos <- toJSON(
+
+# Subir el Excel conservando su ubicacion
+argumentos <- jsonlite::toJSON(
   list(
     path = ruta_dropbox,
     mode = list(
@@ -162,9 +162,42 @@ argumentos <- toJSON(
   auto_unbox = TRUE
 )
 
-stop_for_status(subida)
+cat("Iniciando subida del Excel a Dropbox...\n")
 
+subida <- httr::POST(
+  "https://content.dropboxapi.com/2/files/upload",
+  httr::add_headers(
+    Authorization = paste("Bearer", token),
+    `Dropbox-API-Arg` = argumentos
+  ),
+  body = httr::upload_file(
+    archivo,
+    type = "application/octet-stream"
+  ),
+  httr::timeout(600)
+)
+
+if (httr::http_error(subida)) {
+  cat("ERROR AL SUBIR EL EXCEL\n")
+  cat("HTTP:", httr::status_code(subida), "\n")
+  cat(
+    httr::content(
+      subida,
+      as = "text",
+      encoding = "UTF-8"
+    ),
+    "\n"
+  )
+
+  stop("No se pudo actualizar el Excel en Dropbox.")
+}
 
 cat("Excel actualizado correctamente en Dropbox.\n")
+
+confirmacion <- httr::content(subida, as = "parsed")
+
+cat("Archivo:", confirmacion$name, "\n")
+cat("Ruta:", confirmacion$path_display, "\n")
+cat("Modificado:", confirmacion$server_modified, "\n")
 
 unlink(temporal)
