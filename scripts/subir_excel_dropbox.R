@@ -31,8 +31,16 @@ respuesta <- POST(
 )
 
 if (http_error(respuesta)) {
+  detalle <- content(respuesta, as = "parsed")
+
   cat("ERROR EN AUTENTICACION DROPBOX\n")
   cat("HTTP:", status_code(respuesta), "\n")
+  cat("Tipo de error:", detalle$error, "\n")
+
+  cat("Longitud App key:", nchar(app_key), "\n")
+  cat("Longitud App secret:", nchar(app_secret), "\n")
+  cat("Longitud Refresh Token:", nchar(refresh_token), "\n")
+
   stop("No se pudo renovar el token de Dropbox.")
 }
 
