@@ -3,7 +3,8 @@ name: Actualizar datos y publicar Agromet
 
 on:
   schedule:
-    - cron: "0 16 * * 1-5"
+    - cron: "17 15 * * 1-5"
+    - cron: "27 17 * * 1-5"
   workflow_dispatch:
 
 permissions:
